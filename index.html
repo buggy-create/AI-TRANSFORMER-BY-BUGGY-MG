@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Transformer Monitor</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: white; padding: 30px; }
+        .header { border-bottom: 2px solid #334155; padding-bottom: 10px; margin-bottom: 30px; display: flex; justify-content: space-between; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+        .card { background: #1e293b; padding: 20px; border-radius: 12px; border-left: 8px solid #38bdf8; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .warning { border-left-color: #f59e0b; }
+        .critical { border-left-color: #ef4444; animation: blink 2s infinite; }
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+        .stat { font-size: 24px; font-weight: bold; color: #38bdf8; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>ZESA AI Transformer Dashboard</h1>
+        <div id="status-light">● Live Data</div>
+    </div>
+    <div id="grid" class="grid">Loading units...</div>
+    <script>
+        function loadData() {
+            fetch('/api/transformers').then(r => r.json()).then(data => {
+                document.getElementById('grid').innerHTML = data.map(t => `
+                    <div class="card ${t.health < 70 ? 'warning' : ''}">
+                        <h3>${t.location}</h3>
+                        <p>Status: <strong>${t.status}</strong></p>
+                        <div class="stat">${t.health}% Health</div>
+                        <p>Real-time Load: Monitoring...</p>
+                    </div>
+                `).join('');
+            });
+        }
+        setInterval(loadData, 2000);
+        loadData();
+    </script>
+</body>
+</html>
